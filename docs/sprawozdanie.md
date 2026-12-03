@@ -192,7 +192,7 @@ Przy losowym podziale las losowy i GBT są prawie idealne. Przy nowych gatunkach
 | nowe gatunki | 0,5 | 74,2% | 41,0% | 1 820 z 7 060 |
 | nowe gatunki | **0,3** | 92,0% | 0,3% | 568 z 7 060 |
 
-![Próg bezpieczeństwa](../reports/figures/08_threshold.png)
+![Próg bezpieczeństwa](../reports/figures/09_threshold.png)
 
 Próg 0,3 to najwyższy próg, przy którym na znanych gatunkach model nie przepuszcza ani jednego trującego grzyba, a nadal rozpoznaje 83% jadalnych. Na nowych gatunkach model przy tym samym progu przepuszcza 8% trujących i uznaje za trujące prawie wszystkie jadalne. Żeby wyłapać wszystkie trujące grzyby z nowych gatunków, trzeba zejść do progu 0,1, ale wtedy model uznaje za trujące po prostu wszystko.
 
