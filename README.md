@@ -20,7 +20,6 @@ $env:DOCKER_WSL = "1"
 
 ```powershell
 pip install -r requirements.txt
-.\run.ps1 download
 .\run.ps1 up
 ```
 

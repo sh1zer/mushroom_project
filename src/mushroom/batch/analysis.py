@@ -17,31 +17,65 @@ IDX = [f"{c}_idx" for c in C.CATEGORICAL_FEATURES]
 def chi_square(df: DataFrame) -> list:
     indexer = StringIndexer(inputCols=C.CATEGORICAL_FEATURES, outputCols=IDX)
     assembler = VectorAssembler(inputCols=IDX, outputCol="cat_vec")
-    vec = Pipeline(stages=[indexer, assembler]).fit(df).transform(df)
-    res = ChiSquareTest.test(vec, "cat_vec", "label").first()
+    pipeline = Pipeline(stages=[indexer, assembler])
+    vectors = pipeline.fit(df).transform(df)
+
+    test = ChiSquareTest.test(vectors, "cat_vec", "label").first()
     n = df.count()
-    rows = [{"feature": c, "chi2": round(float(res.statistics[i]), 1), "p_value": float(res.pValues[i]),
-             "cramers_v": round(math.sqrt(res.statistics[i] / n), 3)}
-            for i, c in enumerate(C.CATEGORICAL_FEATURES)]
-    return sorted(rows, key=lambda r: -r["cramers_v"])
+    rows = []
+    for i, c in enumerate(C.CATEGORICAL_FEATURES):
+        chi2 = float(test.statistics[i])
+        rows.append({
+            "feature": c,
+            "chi2": round(chi2, 1),
+            "p_value": float(test.pValues[i]),
+            "cramers_v": round(math.sqrt(chi2 / n), 3),
+        })
+    rows.sort(key=lambda r: r["cramers_v"], reverse=True)
+    return rows
+
+
+def to_baskets(df: DataFrame) -> DataFrame:
+    items = [F.concat(F.lit(f"{c}="), F.col(c)) for c in C.CATEGORICAL_FEATURES]
+    items.append(F.concat(F.lit("class="), F.col("class")))
+    return df.select(F.array(*items).alias("items"))
+
+
+def top_rules(rules: DataFrame, cls: str, n: int = 10) -> list:
+    candidates = (
+        rules.filter(F.col("consequent")[0] == f"class={cls}")
+        .orderBy(F.desc("confidence"), F.size("antecedent"), F.desc("support"))
+        .limit(300)
+        .collect()
+    )
+    kept = []
+    for rule in candidates:
+        if len(kept) == n:
+            break
+        is_redundant = any(set(k["antecedent"]) <= set(rule["antecedent"]) for k in kept)
+        if not is_redundant:
+            kept.append(rule)
+
+    result = []
+    for rule in kept:
+        result.append({
+            "antecedent": sorted(rule["antecedent"]),
+            "confidence": round(rule["confidence"], 3),
+            "support": round(rule["support"], 3),
+            "lift": round(rule["lift"], 3),
+        })
+    return result
 
 
 def association_rules(df: DataFrame) -> dict:
-    items = [F.concat(F.lit(f"{c}="), F.col(c)) for c in C.CATEGORICAL_FEATURES] + [F.concat(F.lit("class="), F.col("class"))]
-    baskets = df.select(F.array(*items).alias("items"))
-    model = FPGrowth(itemsCol="items", minSupport=0.03, minConfidence=0.9).fit(baskets)
-    rules = model.associationRules.filter((F.size("antecedent") <= 3) & F.col("consequent")[0].startswith("class="))
-    out = {}
-    for cls in ("p", "e"):
-        candidates = (rules.filter(F.col("consequent")[0] == f"class={cls}")
-                      .orderBy(F.desc("confidence"), F.size("antecedent"), F.desc("support")).limit(300).collect())
-        kept = []
-        for r in candidates:
-            if len(kept) < 10 and not any(set(k["antecedent"]) <= set(r["antecedent"]) for k in kept):
-                kept.append(r)
-        out[cls] = [{"antecedent": sorted(r["antecedent"]), "confidence": round(r["confidence"], 3),
-                     "support": round(r["support"], 3), "lift": round(r["lift"], 3)} for r in kept]
-    return out
+    baskets = to_baskets(df)
+    fp_model = FPGrowth(itemsCol="items", minSupport=0.03, minConfidence=0.9).fit(baskets)
+
+    is_short = F.size("antecedent") <= 3
+    predicts_class = F.col("consequent")[0].startswith("class=")
+    rules = fp_model.associationRules.filter(is_short & predicts_class)
+
+    return {"p": top_rules(rules, "p"), "e": top_rules(rules, "e")}
 
 
 def run() -> None:
@@ -51,8 +85,9 @@ def run() -> None:
         "chi_square": chi_square(df),
         "association_rules": association_rules(df),
     }
-    C.ANALYSIS_REPORT.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    report = json.dumps(result, indent=2, ensure_ascii=False)
+    C.ANALYSIS_REPORT.write_text(report, encoding="utf-8")
+    print(report)
     spark.stop()
 
 

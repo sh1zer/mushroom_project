@@ -45,12 +45,7 @@ więc wolimy mieć więcej fałszywych alarmów niż wyższą trafność.
 
 Dataset Secondary Mushroom Dataset [1], to nowsza wersja datasetu "Mushroom". Stary zbiór był zbyt mały aby dawać sensowne wyniki.
 
-Skrypt `etl.py` sam pobiera dane z UCI, jeśli nie ma ich jeszcze na dysku. Można je też pobrać biblioteką `ucimlrepo`:
-
-```python
-from ucimlrepo import fetch_ucirepo
-secondary_mushroom = fetch_ucirepo(id=848)
-```
+Skrypt `etl.py` i notatnik EDA same pobierają plik z UCI i zapisują go do `data/raw`, jeśli nie ma go jeszcze na dysku. Potem zawsze czytają dane z tego pliku.
 
 ### 2.2. Struktura i format
 

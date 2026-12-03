@@ -11,14 +11,20 @@ from mushroom import config as C
 
 
 def load_rows() -> list:
+    rows = []
     with open(C.SECONDARY_CSV, newline="", encoding="utf-8") as f:
-        return [{k.replace("-", "_"): v for k, v in row.items()} for row in csv.DictReader(f, delimiter=";")]
+        for row in csv.DictReader(f, delimiter=";"):
+            renamed = {key.replace("-", "_"): value for key, value in row.items()}
+            rows.append(renamed)
+    return rows
 
 
 def to_event(row: dict) -> dict:
     event = {"event_id": str(uuid.uuid4()), "true_class": row["class"]}
-    event.update({c: float(row[c]) for c in C.NUMERIC_FEATURES})
-    event.update({c: row[c] or None for c in C.CATEGORICAL_FEATURES})
+    for c in C.NUMERIC_FEATURES:
+        event[c] = float(row[c])
+    for c in C.CATEGORICAL_FEATURES:
+        event[c] = row[c] if row[c] != "" else None
     return event
 
 
@@ -31,9 +37,11 @@ def main() -> None:
     rows = load_rows()
     producer = KafkaProducer(bootstrap_servers=C.KAFKA_BOOTSTRAP)
     for i in range(args.limit):
-        producer.send(C.TOPIC_OBSERVATIONS, json.dumps(to_event(random.choice(rows))).encode("utf-8"))
+        event = to_event(random.choice(rows))
+        record = json.dumps(event).encode("utf-8")
+        producer.send(C.TOPIC_OBSERVATIONS, record)
         if (i + 1) % 100 == 0:
-            print(f"sent {i + 1}")
+            print(f"sent {i + 1}")4
         time.sleep(1 / args.rate)
     producer.flush()
 
