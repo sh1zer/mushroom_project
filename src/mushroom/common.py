@@ -20,7 +20,8 @@ def get_spark(app_name: str, with_kafka: bool = False) -> SparkSession:
 
 
 def normalize_columns(df: DataFrame) -> DataFrame:
-    return df.toDF(*[c.strip().lower().replace("-", "_") for c in df.columns])
+    new_names = [c.strip().lower().replace("-", "_") for c in df.columns]
+    return df.toDF(*new_names)
 
 
 def clean_features(df: DataFrame) -> DataFrame:
@@ -28,5 +29,6 @@ def clean_features(df: DataFrame) -> DataFrame:
         df = df.withColumn(c, F.col(c).cast("double"))
     for c in CATEGORICAL_FEATURES:
         value = F.lower(F.trim(F.col(c)))
-        df = df.withColumn(c, F.when(value.isNull() | (value == ""), MISSING).otherwise(value))
+        is_empty = value.isNull() | (value == "")
+        df = df.withColumn(c, F.when(is_empty, MISSING).otherwise(value))
     return df

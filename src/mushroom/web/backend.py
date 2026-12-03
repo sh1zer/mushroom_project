@@ -16,11 +16,12 @@ from mushroom import config as C
 latest = deque(maxlen=50)
 totals = Counter()
 
-Observation = create_model(
-    "Observation",
-    **{c: (float, ...) for c in C.NUMERIC_FEATURES},
-    **{c: (Optional[str], None) for c in C.CATEGORICAL_FEATURES},
-)
+observation_fields = {}
+for c in C.NUMERIC_FEATURES:
+    observation_fields[c] = (float, ...)
+for c in C.CATEGORICAL_FEATURES:
+    observation_fields[c] = (Optional[str], None)
+Observation = create_model("Observation", **observation_fields)
 
 
 def consume() -> None:
@@ -28,11 +29,14 @@ def consume() -> None:
         try:
             consumer = KafkaConsumer(C.TOPIC_PREDICTIONS, bootstrap_servers=C.KAFKA_BOOTSTRAP)
             for message in consumer:
-                p = json.loads(message.value)
-                latest.appendleft(p)
+                prediction = json.loads(message.value)
+                latest.appendleft(prediction)
                 totals["events"] += 1
-                totals[p["decision"]] += 1
-                if p.get("true_class") == "p" and p["decision"] != "NIE_JESC":
+                totals[prediction["decision"]] += 1
+
+                was_poisonous = prediction.get("true_class") == "p"
+                said_edible = prediction["decision"] != "NIE_JESC"
+                if was_poisonous and said_edible:
                     totals["missed_poisonous"] += 1
         except Exception as exc:
             print(f"Kafka consumer error, retrying in 5 s: {exc}")
@@ -50,10 +54,11 @@ threading.Thread(target=consume, daemon=True).start()
 
 @app.get("/api/schema")
 def schema() -> dict:
-    return {
-        "numeric": {c: C.FEATURE_LABELS[c] for c in C.NUMERIC_FEATURES},
-        "categorical": {c: {"label": C.FEATURE_LABELS[c], "options": C.CODEBOOK[c]} for c in C.CATEGORICAL_FEATURES},
-    }
+    numeric = {c: C.FEATURE_LABELS[c] for c in C.NUMERIC_FEATURES}
+    categorical = {}
+    for c in C.CATEGORICAL_FEATURES:
+        categorical[c] = {"label": C.FEATURE_LABELS[c], "options": C.CODEBOOK[c]}
+    return {"numeric": numeric, "categorical": categorical}
 
 
 @app.get("/api/predictions")
@@ -63,8 +68,11 @@ def predictions() -> dict:
 
 @app.post("/api/observations")
 def submit(observation: Observation) -> dict:
-    event = {"event_id": str(uuid.uuid4()), "true_class": None, **observation.model_dump()}
-    producer().send(C.TOPIC_OBSERVATIONS, json.dumps(event).encode("utf-8")).get(timeout=10)
+    event = {"event_id": str(uuid.uuid4()), "true_class": None}
+    event.update(observation.model_dump())
+    record = json.dumps(event).encode("utf-8")
+    sent = producer().send(C.TOPIC_OBSERVATIONS, record)
+    sent.get(timeout=10)
     return {"event_id": event["event_id"]}
 
 
