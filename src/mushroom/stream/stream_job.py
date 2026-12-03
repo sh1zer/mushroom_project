@@ -17,6 +17,7 @@ SCHEMA = StructType(
 
 
 def score(kafka_df: DataFrame, model: PipelineModel) -> DataFrame:
+    """Rozpakowuje JSON-y z Kafki, przepuszcza je przez model i dokłada p_poison oraz decyzję."""
     json_text = F.col("value").cast("string")
     parsed = kafka_df.select(F.from_json(json_text, SCHEMA).alias("event"), "timestamp")
     events = parsed.select("event.*", "timestamp")
@@ -34,6 +35,8 @@ def score(kafka_df: DataFrame, model: PipelineModel) -> DataFrame:
 
 
 def run() -> None:
+    """Czyta zgłoszenia z Kafki, ocenia je i odsyła wyniki do Kafki.
+    Do tego co minutę wypisuje w konsoli, ile było jakich decyzji."""
     spark = get_spark("mushroom-streaming", with_kafka=True)
     bootstrap = os.environ.get("KAFKA_BOOTSTRAP", "kafka:9092")
     model = PipelineModel.load(str(C.BEST_MODEL_DIR))

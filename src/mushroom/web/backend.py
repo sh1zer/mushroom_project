@@ -25,6 +25,8 @@ Observation = create_model("Observation", **observation_fields)
 
 
 def consume() -> None:
+    """Działa w tle: czyta wyniki z Kafki, trzyma ostatnie 50 i liczy statystyki.
+    Jak Kafka nie odpowiada, próbuje znowu co 5 s."""
     while True:
         try:
             consumer = KafkaConsumer(C.TOPIC_PREDICTIONS, bootstrap_servers=C.KAFKA_BOOTSTRAP)
@@ -45,6 +47,7 @@ def consume() -> None:
 
 @lru_cache(maxsize=1)
 def producer() -> KafkaProducer:
+    """Jeden wspólny producer, tworzony dopiero przy pierwszym wysłaniu, a nie przy starcie."""
     return KafkaProducer(bootstrap_servers=C.KAFKA_BOOTSTRAP)
 
 
@@ -54,6 +57,7 @@ threading.Thread(target=consume, daemon=True).start()
 
 @app.get("/api/schema")
 def schema() -> dict:
+    """Opis pól formularza dla strony: etykiety i możliwe wartości."""
     numeric = {c: C.FEATURE_LABELS[c] for c in C.NUMERIC_FEATURES}
     categorical = {}
     for c in C.CATEGORICAL_FEATURES:
@@ -68,6 +72,7 @@ def predictions() -> dict:
 
 @app.post("/api/observations")
 def submit(observation: Observation) -> dict:
+    """Wrzuca grzyba z formularza do Kafki i oddaje event_id, po którym strona znajdzie swój wynik."""
     event = {"event_id": str(uuid.uuid4()), "true_class": None}
     event.update(observation.model_dump())
     record = json.dumps(event).encode("utf-8")
