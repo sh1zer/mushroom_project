@@ -42,6 +42,7 @@ def run() -> None:
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", bootstrap)
         .option("subscribe", C.TOPIC_OBSERVATIONS)
+        .option("failOnDataLoss", "false")
         .load()
     )
     predictions = score(observations, model)

@@ -233,12 +233,12 @@
     ]
   },
   "timings_sec": {
-    "chi_square_full": 14.678,
-    "association_rules_full": 34.872,
-    "total_full": 49.55,
-    "chi_square_reduced": 6.196,
-    "association_rules_reduced": 6.212,
-    "total_reduced": 12.408
+    "chi_square_full": 16.59,
+    "association_rules_full": 28.492,
+    "total_full": 45.082,
+    "chi_square_reduced": 5.702,
+    "association_rules_reduced": 9.201,
+    "total_reduced": 14.903
   },
   "feature_reduction": {
     "criteria": "cramers_v < 0.1",
