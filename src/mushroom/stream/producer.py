@@ -11,8 +11,9 @@ from mushroom import config as C
 
 
 def load_rows() -> list:
+    """Wczytuje cały CSV do listy słowników, z nazwami kolumn jak w reszcie projektu."""
     rows = []
-    with open(C.SECONDARY_CSV, newline="", encoding="utf-8") as f:
+    with open(C.DATASET_CSV, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter=";"):
             renamed = {key.replace("-", "_"): value for key, value in row.items()}
             rows.append(renamed)
@@ -20,12 +21,10 @@ def load_rows() -> list:
 
 
 def to_event(row: dict) -> dict:
-    event = {"event_id": str(uuid.uuid4()), "true_class": row["class"]}
-    for c in C.NUMERIC_FEATURES:
-        event[c] = float(row[c])
-    for c in C.CATEGORICAL_FEATURES:
-        event[c] = row[c] if row[c] != "" else None
-    return event
+    """Robi z wiersza CSV wiadomość do Kafki: cechy grzyba plus event_id i prawdziwa klasa."""
+    numeric = {c: float(row[c]) for c in C.NUMERIC_FEATURES}
+    categorical = {c: row[c] if row[c] != "" else None for c in C.CATEGORICAL_FEATURES}
+    return {"event_id": str(uuid.uuid4()), "true_class": row["class"], **numeric, **categorical}
 
 
 def main() -> None:

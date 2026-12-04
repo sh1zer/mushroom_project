@@ -9,7 +9,7 @@ CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints"
 MODELS_DIR = PROJECT_ROOT / "models"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
-SECONDARY_CSV = RAW_DIR / "secondary_data.csv"
+DATASET_CSV = RAW_DIR / "secondary_data.csv"
 
 MUSHROOMS_PARQUET = PROCESSED_DIR / "mushrooms.parquet"
 ANALYSIS_REPORT = REPORTS_DIR / "analysis.json"
