@@ -2,8 +2,8 @@
   "data": {
     "rows": 60923,
     "random_split": [
-      48943,
-      11980
+      48872,
+      12051
     ],
     "species_split": [
       137,
@@ -17,35 +17,43 @@
   "random": [
     {
       "model": "LogisticRegression",
-      "auc": 0.9374,
-      "accuracy": 0.8609,
-      "recall_poisonous": 0.8752,
-      "specificity": 0.8432,
-      "poisonous_as_edible": 824
+      "auc": 0.9385,
+      "accuracy": 0.8646,
+      "recall_poisonous": 0.872,
+      "specificity": 0.8552,
+      "poisonous_as_edible": 863,
+      "train_time_sec": 31.3,
+      "eval_time_sec": 11.261
     },
     {
       "model": "DecisionTree",
-      "auc": 0.9688,
-      "accuracy": 0.8846,
-      "recall_poisonous": 0.9582,
-      "specificity": 0.7941,
-      "poisonous_as_edible": 276
+      "auc": 0.9808,
+      "accuracy": 0.9159,
+      "recall_poisonous": 0.8567,
+      "specificity": 0.991,
+      "poisonous_as_edible": 966,
+      "train_time_sec": 18.781,
+      "eval_time_sec": 6.567
     },
     {
       "model": "RandomForest",
-      "auc": 0.9996,
-      "accuracy": 0.9891,
-      "recall_poisonous": 0.9905,
-      "specificity": 0.9875,
-      "poisonous_as_edible": 63
+      "auc": 0.9997,
+      "accuracy": 0.99,
+      "recall_poisonous": 0.9895,
+      "specificity": 0.9908,
+      "poisonous_as_edible": 71,
+      "train_time_sec": 34.739,
+      "eval_time_sec": 6.694
     },
     {
       "model": "GBT",
-      "auc": 0.9998,
-      "accuracy": 0.991,
-      "recall_poisonous": 0.9892,
-      "specificity": 0.9931,
-      "poisonous_as_edible": 71
+      "auc": 0.9997,
+      "accuracy": 0.9905,
+      "recall_poisonous": 0.9869,
+      "specificity": 0.9949,
+      "poisonous_as_edible": 88,
+      "train_time_sec": 63.412,
+      "eval_time_sec": 2.377
     }
   ],
   "species_holdout": [
@@ -55,119 +63,127 @@
       "accuracy": 0.5548,
       "recall_poisonous": 0.613,
       "specificity": 0.4821,
-      "poisonous_as_edible": 2732
+      "poisonous_as_edible": 2732,
+      "train_time_sec": 11.569,
+      "eval_time_sec": 2.592
     },
     {
       "model": "DecisionTree",
-      "auc": 0.4248,
-      "accuracy": 0.4514,
-      "recall_poisonous": 0.5292,
-      "specificity": 0.3541,
-      "poisonous_as_edible": 3324
+      "auc": 0.4273,
+      "accuracy": 0.4534,
+      "recall_poisonous": 0.5286,
+      "specificity": 0.3594,
+      "poisonous_as_edible": 3328,
+      "train_time_sec": 6.476,
+      "eval_time_sec": 1.938
     },
     {
       "model": "RandomForest",
-      "auc": 0.609,
-      "accuracy": 0.5945,
-      "recall_poisonous": 0.7422,
-      "specificity": 0.4099,
-      "poisonous_as_edible": 1820
+      "auc": 0.595,
+      "accuracy": 0.5801,
+      "recall_poisonous": 0.7286,
+      "specificity": 0.3945,
+      "poisonous_as_edible": 1916,
+      "train_time_sec": 48.29,
+      "eval_time_sec": 6.83
     },
     {
       "model": "GBT",
-      "auc": 0.519,
-      "accuracy": 0.5195,
-      "recall_poisonous": 0.5882,
-      "specificity": 0.4336,
-      "poisonous_as_edible": 2907
+      "auc": 0.4712,
+      "accuracy": 0.5203,
+      "recall_poisonous": 0.596,
+      "specificity": 0.4256,
+      "poisonous_as_edible": 2852,
+      "train_time_sec": 76.184,
+      "eval_time_sec": 2.185
     }
   ],
   "tuning": [
     {
       "numTrees": 50,
       "maxDepth": 8,
-      "cv_auc": 0.6576
+      "cv_auc": 0.6482
     },
     {
       "numTrees": 50,
       "maxDepth": 12,
-      "cv_auc": 0.6619
+      "cv_auc": 0.6412
     },
     {
       "numTrees": 100,
       "maxDepth": 8,
-      "cv_auc": 0.6788
+      "cv_auc": 0.6522
     },
     {
       "numTrees": 100,
       "maxDepth": 12,
-      "cv_auc": 0.6813
+      "cv_auc": 0.6572
     }
   ],
   "threshold_curve": {
     "known": [
       {
         "threshold": 0.1,
-        "accuracy": 0.5567,
+        "accuracy": 0.5712,
         "recall_poisonous": 1.0,
-        "specificity": 0.0121,
+        "specificity": 0.0267,
         "poisonous_as_edible": 0
       },
       {
         "threshold": 0.2,
-        "accuracy": 0.7612,
+        "accuracy": 0.7647,
         "recall_poisonous": 1.0,
-        "specificity": 0.4678,
+        "specificity": 0.4659,
         "poisonous_as_edible": 0
       },
       {
         "threshold": 0.3,
-        "accuracy": 0.9235,
+        "accuracy": 0.9271,
         "recall_poisonous": 1.0,
-        "specificity": 0.8294,
+        "specificity": 0.8345,
         "poisonous_as_edible": 0
       },
       {
         "threshold": 0.4,
-        "accuracy": 0.9755,
-        "recall_poisonous": 0.997,
-        "specificity": 0.9492,
-        "poisonous_as_edible": 20
+        "accuracy": 0.9808,
+        "recall_poisonous": 0.9987,
+        "specificity": 0.9582,
+        "poisonous_as_edible": 9
       },
       {
         "threshold": 0.5,
-        "accuracy": 0.9891,
-        "recall_poisonous": 0.9905,
-        "specificity": 0.9875,
-        "poisonous_as_edible": 63
+        "accuracy": 0.99,
+        "recall_poisonous": 0.9895,
+        "specificity": 0.9908,
+        "poisonous_as_edible": 71
       },
       {
         "threshold": 0.6,
-        "accuracy": 0.9776,
-        "recall_poisonous": 0.9594,
+        "accuracy": 0.9722,
+        "recall_poisonous": 0.9503,
         "specificity": 1.0,
-        "poisonous_as_edible": 268
+        "poisonous_as_edible": 335
       },
       {
         "threshold": 0.7,
-        "accuracy": 0.9301,
-        "recall_poisonous": 0.8733,
+        "accuracy": 0.926,
+        "recall_poisonous": 0.8677,
         "specificity": 1.0,
-        "poisonous_as_edible": 837
+        "poisonous_as_edible": 892
       },
       {
         "threshold": 0.8,
-        "accuracy": 0.7972,
-        "recall_poisonous": 0.632,
+        "accuracy": 0.7853,
+        "recall_poisonous": 0.6162,
         "specificity": 1.0,
-        "poisonous_as_edible": 2430
+        "poisonous_as_edible": 2587
       },
       {
         "threshold": 0.9,
-        "accuracy": 0.5781,
-        "recall_poisonous": 0.2347,
+        "accuracy": 0.5823,
+        "recall_poisonous": 0.2532,
         "specificity": 1.0,
-        "poisonous_as_edible": 5054
+        "poisonous_as_edible": 5034
       }
     ],
     "unseen": [
@@ -180,52 +196,52 @@
       },
       {
         "threshold": 0.2,
-        "accuracy": 0.5452,
-        "recall_poisonous": 0.9813,
+        "accuracy": 0.5484,
+        "recall_poisonous": 0.9871,
         "specificity": 0.0,
-        "poisonous_as_edible": 132
+        "poisonous_as_edible": 91
       },
       {
         "threshold": 0.3,
-        "accuracy": 0.5123,
-        "recall_poisonous": 0.9195,
-        "specificity": 0.0032,
-        "poisonous_as_edible": 568
+        "accuracy": 0.5142,
+        "recall_poisonous": 0.9227,
+        "specificity": 0.0035,
+        "poisonous_as_edible": 546
       },
       {
         "threshold": 0.4,
-        "accuracy": 0.5265,
-        "recall_poisonous": 0.8588,
-        "specificity": 0.1112,
-        "poisonous_as_edible": 997
+        "accuracy": 0.5411,
+        "recall_poisonous": 0.8411,
+        "specificity": 0.1661,
+        "poisonous_as_edible": 1122
       },
       {
         "threshold": 0.5,
-        "accuracy": 0.5945,
-        "recall_poisonous": 0.7422,
-        "specificity": 0.4099,
-        "poisonous_as_edible": 1820
+        "accuracy": 0.5801,
+        "recall_poisonous": 0.7286,
+        "specificity": 0.3945,
+        "poisonous_as_edible": 1916
       },
       {
         "threshold": 0.6,
-        "accuracy": 0.6124,
-        "recall_poisonous": 0.5316,
-        "specificity": 0.7135,
-        "poisonous_as_edible": 3307
+        "accuracy": 0.5858,
+        "recall_poisonous": 0.4796,
+        "specificity": 0.7185,
+        "poisonous_as_edible": 3674
       },
       {
         "threshold": 0.7,
-        "accuracy": 0.4969,
-        "recall_poisonous": 0.1558,
-        "specificity": 0.9233,
-        "poisonous_as_edible": 5960
+        "accuracy": 0.4863,
+        "recall_poisonous": 0.146,
+        "specificity": 0.9117,
+        "poisonous_as_edible": 6029
       },
       {
         "threshold": 0.8,
-        "accuracy": 0.4452,
-        "recall_poisonous": 0.0106,
-        "specificity": 0.9885,
-        "poisonous_as_edible": 6985
+        "accuracy": 0.449,
+        "recall_poisonous": 0.0163,
+        "specificity": 0.9899,
+        "poisonous_as_edible": 6945
       },
       {
         "threshold": 0.9,
@@ -241,5 +257,113 @@
     "numTrees": 100,
     "maxDepth": 12,
     "threshold": 0.3
+  },
+  "reduced_features": {
+    "criteria": "cramers_v < 0.1",
+    "dropped": [
+      "has_ring",
+      "veil_type",
+      "does_bruise_or_bleed"
+    ],
+    "kept_categorical": [
+      "cap_shape",
+      "cap_surface",
+      "cap_color",
+      "gill_attachment",
+      "gill_spacing",
+      "gill_color",
+      "stem_root",
+      "stem_surface",
+      "stem_color",
+      "veil_color",
+      "ring_type",
+      "spore_print_color",
+      "habitat",
+      "season"
+    ],
+    "random": [
+      {
+        "model": "LogisticRegression",
+        "auc": 0.9203,
+        "accuracy": 0.8531,
+        "recall_poisonous": 0.8613,
+        "specificity": 0.8427,
+        "poisonous_as_edible": 935,
+        "train_time_sec": 13.042,
+        "eval_time_sec": 5.371
+      },
+      {
+        "model": "DecisionTree",
+        "auc": 0.9806,
+        "accuracy": 0.9161,
+        "recall_poisonous": 0.8571,
+        "specificity": 0.991,
+        "poisonous_as_edible": 963,
+        "train_time_sec": 11.632,
+        "eval_time_sec": 2.298
+      },
+      {
+        "model": "RandomForest",
+        "auc": 0.9995,
+        "accuracy": 0.9879,
+        "recall_poisonous": 0.985,
+        "specificity": 0.9915,
+        "poisonous_as_edible": 101,
+        "train_time_sec": 41.151,
+        "eval_time_sec": 3.127
+      },
+      {
+        "model": "GBT",
+        "auc": 0.9991,
+        "accuracy": 0.9866,
+        "recall_poisonous": 0.9878,
+        "specificity": 0.9849,
+        "poisonous_as_edible": 82,
+        "train_time_sec": 69.665,
+        "eval_time_sec": 1.755
+      }
+    ],
+    "species_holdout": [
+      {
+        "model": "LogisticRegression",
+        "auc": 0.5684,
+        "accuracy": 0.5455,
+        "recall_poisonous": 0.6524,
+        "specificity": 0.4118,
+        "poisonous_as_edible": 2454,
+        "train_time_sec": 25.191,
+        "eval_time_sec": 2.851
+      },
+      {
+        "model": "DecisionTree",
+        "auc": 0.3903,
+        "accuracy": 0.3894,
+        "recall_poisonous": 0.4098,
+        "specificity": 0.3638,
+        "poisonous_as_edible": 4167,
+        "train_time_sec": 8.651,
+        "eval_time_sec": 1.674
+      },
+      {
+        "model": "RandomForest",
+        "auc": 0.615,
+        "accuracy": 0.6032,
+        "recall_poisonous": 0.7285,
+        "specificity": 0.4465,
+        "poisonous_as_edible": 1917,
+        "train_time_sec": 30.354,
+        "eval_time_sec": 5.093
+      },
+      {
+        "model": "GBT",
+        "auc": 0.5103,
+        "accuracy": 0.5391,
+        "recall_poisonous": 0.6235,
+        "specificity": 0.4336,
+        "poisonous_as_edible": 2658,
+        "train_time_sec": 62.168,
+        "eval_time_sec": 2.671
+      }
+    ]
   }
 }
